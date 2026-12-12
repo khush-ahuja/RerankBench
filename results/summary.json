@@ -1,0 +1,78 @@
+{
+  "config": {
+    "dataset": "SQuAD 2.0 dev (rajpurkar/squad_v2), answerable questions",
+    "paragraphs": 1204,
+    "questions": 1000,
+    "seed": 0,
+    "depth": 20,
+    "embedder": "BAAI/bge-small-en-v1.5",
+    "rerankers": {
+      "bge": "BAAI/bge-reranker-base",
+      "minilm": "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    },
+    "device": "cuda",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39"
+  },
+  "results": {
+    "bm25": {
+      "recall@1": 0.803,
+      "recall@3": 0.912,
+      "recall@5": 0.939,
+      "recall@10": 0.959,
+      "mrr@10": 0.8605,
+      "latency_ms_mean": 2.7,
+      "latency_ms_p95": 4.3,
+      "questions": 1000
+    },
+    "dense": {
+      "recall@1": 0.713,
+      "recall@3": 0.853,
+      "recall@5": 0.898,
+      "recall@10": 0.952,
+      "mrr@10": 0.7942,
+      "latency_ms_mean": 15.6,
+      "latency_ms_p95": 24.0,
+      "questions": 1000
+    },
+    "hybrid": {
+      "recall@1": 0.791,
+      "recall@3": 0.928,
+      "recall@5": 0.957,
+      "recall@10": 0.978,
+      "mrr@10": 0.8646,
+      "latency_ms_mean": 23.5,
+      "latency_ms_p95": 45.6,
+      "questions": 1000
+    },
+    "dense+minilm": {
+      "recall@1": 0.883,
+      "recall@3": 0.956,
+      "recall@5": 0.962,
+      "recall@10": 0.974,
+      "mrr@10": 0.9208,
+      "latency_ms_mean": 93.7,
+      "latency_ms_p95": 141.0,
+      "questions": 1000
+    },
+    "dense+bge": {
+      "recall@1": 0.544,
+      "recall@3": 0.749,
+      "recall@5": 0.827,
+      "recall@10": 0.927,
+      "mrr@10": 0.6642,
+      "latency_ms_mean": 435.8,
+      "latency_ms_p95": 583.3,
+      "questions": 1000
+    },
+    "hybrid+bge": {
+      "recall@1": 0.563,
+      "recall@3": 0.779,
+      "recall@5": 0.874,
+      "recall@10": 0.957,
+      "mrr@10": 0.6905,
+      "latency_ms_mean": 437.6,
+      "latency_ms_p95": 594.0,
+      "questions": 1000
+    }
+  }
+}
