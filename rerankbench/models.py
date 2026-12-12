@@ -1,33 +1,40 @@
-"""Real models, all local ONNX through FastEmbed: no API key and no GPU needed."""
+"""Real models through sentence-transformers. Uses a GPU when there is one (Colab: T4), else the CPU."""
 from __future__ import annotations
 
 EMBEDDER = "BAAI/bge-small-en-v1.5"
+QUERY_PROMPT = "Represent this sentence for searching relevant passages: "  # bge's retrieval instruction
 RERANKERS = {
-    "minilm": "Xenova/ms-marco-MiniLM-L-6-v2",  # 22M params, trained on MS MARCO
+    "minilm": "cross-encoder/ms-marco-MiniLM-L-6-v2",  # 22M params, trained on MS MARCO
     "bge": "BAAI/bge-reranker-base",  # 278M params
 }
 
 
-class FastEmbedEmbedder:
-    def __init__(self, model_name: str = EMBEDDER):
-        from fastembed import TextEmbedding
+def device() -> str:
+    import torch
 
-        self.model = TextEmbedding(model_name)
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+class STEmbedder:
+    def __init__(self, model_name: str = EMBEDDER):
+        from sentence_transformers import SentenceTransformer
+
+        self.model = SentenceTransformer(model_name, device=device())
 
     def embed_documents(self, texts):
-        return [v.tolist() for v in self.model.embed(texts)]
+        return self.model.encode(texts, batch_size=64, normalize_embeddings=True).tolist()
 
     def embed_query(self, text):
-        return next(iter(self.model.query_embed(text))).tolist()
+        return self.model.encode(QUERY_PROMPT + text, normalize_embeddings=True).tolist()
 
 
 def cross_encoder(model_name: str):
     """Returns a scorer(query, passages) -> scores for rerank()."""
-    from fastembed.rerank.cross_encoder import TextCrossEncoder
+    from sentence_transformers import CrossEncoder
 
-    model = TextCrossEncoder(model_name)
+    model = CrossEncoder(model_name, device=device(), max_length=512)
 
     def score(query: str, passages: list[str]) -> list[float]:
-        return [float(s) for s in model.rerank(query, passages)]
+        return [float(s) for s in model.predict([(query, p) for p in passages], batch_size=32)]
 
     return score
