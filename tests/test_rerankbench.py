@@ -154,7 +154,8 @@ def test_report_and_evalgate_records(setup):
 
 def test_cli_end_to_end_with_fake_models(tmp_path, monkeypatch):
     monkeypatch.setattr(run_bench.data, "load_squad_dev", lambda n, seed: data.build(squad_rows(), n, seed))
-    monkeypatch.setattr(run_bench.models, "FastEmbedEmbedder", HashEmbedder)
+    monkeypatch.setattr(run_bench.models, "STEmbedder", HashEmbedder)
+    monkeypatch.setattr(run_bench.models, "device", lambda: "cpu")
     monkeypatch.setattr(run_bench.models, "cross_encoder", lambda name: keyword_scorer("rhine"))
     run_bench.main(["--questions", "4", "--depth", "3", "--systems", "bm25,dense,dense+minilm", "--out", str(tmp_path)])
     summary = json.loads((tmp_path / "summary.json").read_text())
