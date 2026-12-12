@@ -27,7 +27,28 @@ All models run locally with [sentence-transformers](https://www.sbert.net): no A
 
 ## Results
 
-Run the notebook (Runtime → Run all) to produce them. They are committed to [`results/`](results/) together with every per-question rank, and this section is filled in from `results/summary.json`; nothing here is typed in by hand.
+Run of 12 Dec 2026 on a Colab T4, 1,000 questions, 20 candidates reranked. From [`results/summary.json`](results/summary.json):
+
+| System | Recall@1 | Recall@5 | MRR@10 | Latency per query (mean / p95) |
+|---|---|---|---|---|
+| bm25 | 80.3% | 93.9% | 0.861 | 2.7 / 4.3 ms |
+| dense | 71.3% | 89.8% | 0.794 | 15.6 / 24.0 ms |
+| hybrid | 79.1% | 95.7% | 0.865 | 23.5 / 45.6 ms |
+| **dense+minilm** | **88.3%** | **96.2%** | **0.921** | 93.7 / 141.0 ms |
+| dense+bge | 54.4% | 82.7% | 0.664 | 435.8 / 583.3 ms |
+| hybrid+bge | 56.3% | 87.4% | 0.691 | 437.6 / 594.0 ms |
+
+Paired comparisons with EvalGate ([details](results/evalgate_comparisons.md)), all with sign test p < 0.001:
+
+- **The 22M-parameter MiniLM reranker helped:** +17.0 points of recall@1 over dense (95% CI +14.5 to +19.6). It moved the gold paragraph into first place on 189 questions and out of it on 19.
+- **The 278M-parameter bge-reranker-base hurt:** -16.9 points of recall@1 over dense (95% CI -20.3 to -13.5), and -22.8 over hybrid. It lost the top spot on 259 questions and gained it on 90, while taking about 4.6x MiniLM's latency.
+- **Hybrid beat dense** by +7.8 points of recall@1, and **BM25 beat dense on its own**, which fits SQuAD's high word overlap between question and paragraph (see Limitations).
+
+What the bge losses look like: for "Where did the black death originate?", the gold paragraph says it began in Central Asia, but bge-reranker-base ranks a paragraph about the plague reaching the Middle East and Alexandria far higher (logit 10.3 vs 1.9). It tends to reward the paragraph that is most *about* the topic over the one that answers the question. A bigger result like this looks like a bug, so it was checked: the same logits come out of raw `transformers` and of FastEmbed's ONNX build, and truncation is ruled out ([checks](results/evalgate_comparisons.md#checking-the-bge-reranker-base-result)).
+
+**Takeaway:** a reranker is not a free upgrade, and a bigger one is not automatically a better one. Measure it on your own data, paired by question, before paying its latency.
+
+Per-question files (`samples.jsonl`, `evalgate_at1.jsonl`, `evalgate_at5.jsonl`) are written by the notebook; rerun it to reproduce them.
 
 ## Run it
 
