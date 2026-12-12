@@ -52,7 +52,7 @@ def main(argv=None):
     print(f"{len(paragraphs)} paragraphs, {len(questions)} answerable questions")
     t0 = time.perf_counter()
     bm25 = BM25(paragraphs)
-    dense = Dense(paragraphs, models.FastEmbedEmbedder())
+    dense = Dense(paragraphs, models.STEmbedder())
     print(f"indexed in {time.perf_counter() - t0:.0f}s")
     needed = {s.partition("+")[2] for s in systems} - {""}
     scorers = {name: models.cross_encoder(models.RERANKERS[name]) for name in needed}
@@ -66,7 +66,7 @@ def main(argv=None):
     config = {"dataset": "SQuAD 2.0 dev (rajpurkar/squad_v2), answerable questions", "paragraphs": len(paragraphs),
               "questions": len(questions), "seed": a.seed, "depth": a.depth, "embedder": models.EMBEDDER,
               "rerankers": {k: models.RERANKERS[k] for k in sorted(needed)},
-              "hardware": f"{platform.machine()} CPU, {platform.system()}, ONNX Runtime via FastEmbed"}
+              "device": models.device(), "platform": platform.platform()}
     (out / "summary.json").write_text(json.dumps({"config": config, "results": summary}, indent=2))
     with open(out / "samples.jsonl", "w", encoding="utf-8") as f:
         for r in results:

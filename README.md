@@ -20,10 +20,10 @@
 | `dense+bge` | dense | bge-reranker-base (278M params) |
 | `hybrid+bge` | hybrid | bge-reranker-base |
 
-- **Metrics:** recall@1/3/5/10 (is the gold paragraph in the top k?), MRR@10, and mean and p95 latency per query on CPU. Recall@5 is the one a RAG system feeds its LLM; recall@1 is the one a reranker is meant to move.
+- **Metrics:** recall@1/3/5/10 (is the gold paragraph in the top k?), MRR@10, and mean and p95 latency per query on the benchmark's GPU. Recall@5 is the one a RAG system feeds its LLM; recall@1 is the one a reranker is meant to move.
 - **Significance:** per-question hit@1 and hit@5 are written in [EvalGate](https://github.com/khush-ahuja/EvalGate)'s format, so each reranker is compared with its first stage by a paired test (McNemar) with a confidence interval on the gap, not by eyeballing two averages.
 
-All models run locally through ONNX Runtime ([FastEmbed](https://github.com/qdrant/fastembed)): no API key and no GPU.
+All models run locally with [sentence-transformers](https://www.sbert.net): no API key. A GPU is used when present; on CPU the run works but is much slower.
 
 ## Results
 
@@ -31,7 +31,7 @@ Run the notebook (Runtime → Run all) to produce them. They are committed to [`
 
 ## Run it
 
-**Colab:** click the badge above, then Runtime → Run all. On a CPU runtime it takes roughly 30–40 minutes, most of it the larger reranker.
+**Colab:** click the badge above, set Runtime → Change runtime type → T4 GPU, then Runtime → Run all. It takes about 10 minutes.
 
 **Locally:**
 
@@ -62,7 +62,7 @@ pytest
 
 - SQuAD questions were written by people looking at the paragraph, so they share more words with it than real user queries do. That favours BM25 relative to what you'd see in production.
 - One gold paragraph per question: a different paragraph that also answers it counts as a miss, so absolute recall is a lower bound.
-- Latency is measured on whatever CPU runs the notebook. Compare systems within one run; don't compare across machines.
+- Latency is measured on whatever hardware runs the notebook (a Colab T4 for the committed results). Compare systems within one run; don't compare across machines, and expect CPU-only rerankers to be far slower.
 
 ## Files
 
@@ -70,7 +70,7 @@ pytest
 run_bench.py             CLI: run every system, write results
 rerankbench/data.py      SQuAD 2.0 dev -> corpus + questions with gold paragraphs
 rerankbench/retrieval.py BM25, dense, reciprocal rank fusion, rerank
-rerankbench/models.py    FastEmbed embedder and cross-encoders
+rerankbench/models.py    sentence-transformers embedder and cross-encoders
 rerankbench/bench.py     runs systems, timings, metrics, flips, EvalGate records
 rerankbench_colab.ipynb  one-click run on Colab
 tests/                   offline tests
