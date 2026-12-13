@@ -48,7 +48,7 @@ What the bge losses look like: for "Where did the black death originate?", the g
 
 **Takeaway:** a reranker is not a free upgrade, and a bigger one is not automatically a better one. Measure it on your own data, paired by question, before paying its latency.
 
-Per-question files (`samples.jsonl`, `evalgate_at1.jsonl`, `evalgate_at5.jsonl`) are written by the notebook; rerun it to reproduce them.
+Every per-question result is committed in [`results/`](results/): `samples.jsonl` (gold rank and top 5 for each question and system), `evalgate_at1.jsonl` / `evalgate_at5.jsonl`, the EvalGate reports, and [`flips.md`](results/flips.md) with the questions each reranker gained or lost.
 
 ## Run it
 
