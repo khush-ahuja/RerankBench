@@ -66,7 +66,8 @@ def main(argv=None):
     config = {"dataset": "SQuAD 2.0 dev (rajpurkar/squad_v2), answerable questions", "paragraphs": len(paragraphs),
               "questions": len(questions), "seed": a.seed, "depth": a.depth, "embedder": models.EMBEDDER,
               "rerankers": {k: models.RERANKERS[k] for k in sorted(needed)},
-              "device": models.device(), "platform": platform.platform()}
+              "device": models.device(), "platform": platform.platform(),
+              "versions": models.versions()}
     (out / "summary.json").write_text(json.dumps({"config": config, "results": summary}, indent=2))
     with open(out / "samples.jsonl", "w", encoding="utf-8") as f:
         for r in results:
