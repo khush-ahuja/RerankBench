@@ -6,6 +6,9 @@ QUERY_PROMPT = "Represent this sentence for searching relevant passages: "  # bg
 RERANKERS = {
     "minilm": "cross-encoder/ms-marco-MiniLM-L-6-v2",  # 22M params, trained on MS MARCO
     "bge": "BAAI/bge-reranker-base",  # 278M params
+    # is the bge-reranker-base result about size, or about that one model? (not in the default systems)
+    "bge-v2-m3": "BAAI/bge-reranker-v2-m3",  # 568M params, its successor
+    "mxbai": "mixedbread-ai/mxbai-rerank-base-v1",  # 184M params, different lab and training data
 }
 
 
@@ -13,6 +16,19 @@ def device() -> str:
     import torch
 
     return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def versions() -> dict[str, str]:
+    """Library versions, saved with the results: a tokenizer change can move a cross-encoder's scores."""
+    from importlib.metadata import PackageNotFoundError, version
+
+    out = {}
+    for name in ("sentence-transformers", "transformers", "tokenizers", "torch", "datasets", "numpy"):
+        try:
+            out[name] = version(name)
+        except PackageNotFoundError:
+            pass
+    return out
 
 
 class STEmbedder:
